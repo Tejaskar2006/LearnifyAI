@@ -1,22 +1,20 @@
 import PropTypes from 'prop-types'
 import { Navigate, useLocation } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
-import Spinner from './ui/Spinner'
+import SplashScreen from './ui/SplashScreen'
+import LandingPage from '../pages/Landing'
 
 const ProtectedRoute = ({ children }) => {
   const location = useLocation()
   const { token, user, initializing } = useAuth()
 
   if (initializing) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Spinner label="Loading your workspace" />
-      </div>
-    )
+    return <SplashScreen />
   }
 
   if (!token || !user) {
-    return <Navigate to="/login" replace state={{ from: location }} />
+    // Show public landing when user is not authenticated
+    return <LandingPage />
   }
 
   return children

@@ -71,7 +71,7 @@ const AppLayout = () => {
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-500/20 text-primary-400">
               <BookOpen className="h-6 w-6" />
             </span>
-            Text-to-Learn
+            LearnifyAI
           </Link>
 
           <nav className="flex flex-1 flex-col gap-2">

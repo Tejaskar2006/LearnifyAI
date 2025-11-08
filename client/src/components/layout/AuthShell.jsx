@@ -11,7 +11,7 @@ const AuthShell = ({ title, subtitle, children }) => {
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-500/20 text-primary-400">
               <GraduationCap className="h-6 w-6" />
             </span>
-            Text-to-Learn
+            LearnifyAI
           </Link>
           <p className="text-sm text-slate-300">
             Empowering learners with AI-generated courses
@@ -31,13 +31,19 @@ const AuthShell = ({ title, subtitle, children }) => {
         </main>
 
         <footer className="mt-20 flex items-center justify-between border-t border-white/10 pt-6 text-sm text-slate-400">
-          <span>© {new Date().getFullYear()} Text-to-Learn. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} LearnifyAI. All rights reserved.</span>
           <div className="flex items-center gap-4">
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-primary-300">
-              GitHub
+            <a href="" target="_blank" rel="noreferrer" className="hover:text-primary-300">
+              Google
             </a>
-            <a href="https://learnify.ai" target="_blank" rel="noreferrer" className="hover:text-primary-300">
-              Learnify AI
+            <a href="" target="_blank" rel="noreferrer" className="hover:text-primary-300">
+              LinkedIn
+            </a>
+            <a href="" target="_blank" rel="noreferrer" className="hover:text-primary-300">
+              Apple
+            </a>
+            <a href="" target="_blank" rel="noreferrer" className="hover:text-primary-300">
+              GitHub
             </a>
           </div>
         </footer>
