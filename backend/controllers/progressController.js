@@ -13,14 +13,18 @@ const updateLessonProgress = asyncHandler(async (req, res) => {
     return res.status(401).json({ success: false, message: 'Unauthorized' })
   }
 
-  // Verify lesson exists and belongs to user
+  // Verify lesson exists
   const lesson = await Lesson.findById(lessonId).populate('module')
   if (!lesson) {
     return res.status(404).json({ success: false, message: 'Lesson not found' })
   }
 
-  const course = await Course.findOne({ modules: lesson.module._id, creator: req.user.id })
-  if (!course && lesson.module.course.toString() !== course?._id.toString()) {
+  const course = await Course.findById(lesson.module.course)
+  if (!course) {
+    return res.status(404).json({ success: false, message: 'Course not found' })
+  }
+
+  if (!course.isPublished && course.creator !== req.user.id) {
     return res.status(403).json({ success: false, message: 'Access denied' })
   }
 
@@ -48,9 +52,14 @@ const getCourseProgress = asyncHandler(async (req, res) => {
     return res.status(401).json({ success: false, message: 'Unauthorized' })
   }
 
-  // Verify course belongs to user
-  const course = await Course.findOne({ _id: courseId, creator: req.user.id })
+  // Verify course exists
+  const course = await Course.findById(courseId)
   if (!course) {
+    return res.status(404).json({ success: false, message: 'Course not found' })
+  }
+
+  // If course is private/unpublished and doesn't belong to this user, deny access
+  if (!course.isPublished && course.creator !== req.user.id) {
     return res.status(403).json({ success: false, message: 'Access denied' })
   }
 
@@ -74,7 +83,10 @@ const getCourseProgress = asyncHandler(async (req, res) => {
     modules.map(async (module) => {
       const moduleLessons = module.lessons || []
       const moduleProgressRecords = progressRecords.filter(p =>
-        moduleLessons.some(lesson => lesson._id.toString() === p.lesson.toString())
+        moduleLessons.some(lesson => {
+          const pLessonId = p.lesson?._id ? p.lesson._id.toString() : p.lesson?.toString()
+          return lesson._id.toString() === pLessonId
+        })
       )
 
       const completed = moduleProgressRecords.filter(p => p.completed).length

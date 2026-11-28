@@ -14,7 +14,7 @@ import BookmarkButton from '../components/ui/BookmarkButton'
 import SearchComponent from '../components/ui/SearchComponent'
 
 const DashboardPage = () => {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const { getCourseProgress, getCourseCompletion } = useProgress()
   const { loadBookmarks } = useBookmarks()
 
@@ -33,16 +33,25 @@ const DashboardPage = () => {
   // Load progress for all courses
   const loadCoursesProgress = async (coursesList) => {
     const progressMap = {}
-    for (const course of coursesList) {
-      try {
-        const progress = await getCourseProgress(course._id)
-        if (progress) {
-          progressMap[course._id] = progress
+    const currentUserId = user?._id || user?.id
+    // Only load progress for user's own courses
+    const userCourses = coursesList.filter(course => {
+      if (!currentUserId || !course.creator) return true
+      return course.creator.toString() === currentUserId.toString()
+    })
+
+    await Promise.allSettled(
+      userCourses.map(async (course) => {
+        try {
+          const progress = await getCourseProgress(course._id)
+          if (progress) {
+            progressMap[course._id] = progress
+          }
+        } catch (_) {
+          // Progress load failure shouldn't break the dashboard
         }
-      } catch (error) {
-        console.error(`Failed to load progress for course ${course._id}:`, error)
-      }
-    }
+      })
+    )
     setCourseProgress(progressMap)
   }
 
@@ -53,9 +62,13 @@ const DashboardPage = () => {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
         if (data?.success) {
-          const coursesData = data.data || []
+          const currentUserId = user?._id || user?.id
+          const coursesData = (data.data || []).filter(course => {
+            if (!currentUserId || !course.creator) return true
+            return course.creator.toString() === currentUserId.toString()
+          })
           setCourses(coursesData)
-          // Load progress for all courses
+          // Load progress for user's courses
           await loadCoursesProgress(coursesData)
         }
       } catch (_) {
@@ -66,7 +79,7 @@ const DashboardPage = () => {
     }
 
     fetchCourses()
-  }, [token, getCourseProgress])
+  }, [token, user, getCourseProgress])
 
   // Search handlers
   const handleSearch = (query, results) => {

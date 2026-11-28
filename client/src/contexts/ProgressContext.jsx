@@ -51,16 +51,24 @@ export const ProgressProvider = ({ children }) => {
         const progress = response.data.data
         // Update local progress data with lesson progress
         const lessonProgressMap = {}
-        progress.lessonProgress.forEach(lp => {
-          lessonProgressMap[lp.lesson] = lp
-        })
+        if (Array.isArray(progress.lessonProgress)) {
+          progress.lessonProgress.forEach(lp => {
+            if (lp?.lesson) {
+              const lessonId = lp.lesson._id ? lp.lesson._id : lp.lesson
+              lessonProgressMap[lessonId] = lp
+            }
+          })
+        }
         setProgressData(prev => ({ ...prev, ...lessonProgressMap }))
 
         return progress
       }
     } catch (error) {
-      console.error('Failed to get course progress:', error)
-      throw error
+      // Don't log or throw if unauthorized or not found
+      if (error?.response?.status !== 403 && error?.response?.status !== 404) {
+        console.error('Failed to get course progress:', error)
+      }
+      return null
     } finally {
       setLoading(false)
     }
