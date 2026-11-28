@@ -9,6 +9,8 @@ const listCourses = asyncHandler(async (req, res) => {
 
   if (userId) {
     filters.creator = userId
+  } else {
+    filters.isPublished = true
   }
 
   const courses = await Course.find(filters)
@@ -49,6 +51,12 @@ const getCourseById = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: 'Course not found' })
   }
 
+  const userId = req.user?.id
+  // Only the creator can access unpublished courses
+  if (!course.isPublished && (!userId || course.creator !== userId)) {
+    return res.status(403).json({ success: false, message: 'Forbidden' })
+  }
+
   res.json({ success: true, data: course })
 })
 
@@ -62,7 +70,7 @@ const deleteCourse = asyncHandler(async (req, res) => {
 
   const userId = req.user?.id
 
-  if (userId && course.creator !== userId) {
+  if (!userId || course.creator !== userId) {
     return res.status(403).json({ success: false, message: 'Forbidden' })
   }
 

@@ -15,9 +15,15 @@ const getLessonById = asyncHandler(async (req, res) => {
 
   if (obj.module) {
     try {
-      const moduleDoc = await Module.findById(obj.module).select('course').lean()
+      const moduleDoc = await Module.findById(obj.module).populate('course').lean()
       if (moduleDoc?.course) {
-        obj.courseId = moduleDoc.course.toString()
+        obj.courseId = moduleDoc.course._id ? moduleDoc.course._id.toString() : moduleDoc.course.toString()
+        const course = moduleDoc.course
+        const userId = req.user?.id
+        // If course is not published, only creator can access its lessons
+        if (course.isPublished === false && (!userId || course.creator !== userId)) {
+          return res.status(403).json({ success: false, message: 'Forbidden' })
+        }
       }
     } catch (err) { /* ignore module lookup errors */ }
   }

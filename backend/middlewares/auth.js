@@ -29,4 +29,36 @@ const requireAuth = (req, res, next) => {
   }
 }
 
+const optionalAuth = (req, res, next) => {
+  const authHeader = req.headers.authorization || ''
+
+  if (!authHeader.startsWith('Bearer ')) {
+    return next()
+  }
+
+  if (!config.auth.jwtSecret) {
+    return next()
+  }
+
+  const token = authHeader.split(' ')[1]
+
+  try {
+    const payload = jwt.verify(token, config.auth.jwtSecret)
+
+    req.user = {
+      id: payload.sub,
+      email: payload.email,
+      name: payload.name
+    }
+  } catch (error) {
+    // Ignore invalid or expired token for optional authentication
+  }
+
+  next()
+}
+
+requireAuth.requireAuth = requireAuth
+requireAuth.optionalAuth = optionalAuth
+
 module.exports = requireAuth
+
